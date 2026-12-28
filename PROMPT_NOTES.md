@@ -141,3 +141,83 @@ Change: fixed line heights in the title block and kept the price on one line.
 | Very long price text | 24 px | 0 px |
 
 The speed trace was not repeated after this change.
+
+## 7. Vercel launch and Lighthouse
+
+### Prompt
+
+> Put the Nike Pegasus 43 phone page live on Vercel and run a mobile
+> Lighthouse check on the live URL.
+>
+> Project folder: Nike Pegasus 43 Edits
+> App and git repo: web/
+> Vercel project name: nike-pegasus-phone-page
+>
+> Stock data
+> - Use "Pegasus Size and Stock Snapshot, 8 December 2026.json".
+> - Do NOT use "Pegasus 43 size and stock list.json" (the older list).
+> - Copy the snapshot into web/data/stock.json. Do not edit either original.
+> - Expected: 26 sizes; sold out US men's 4.5, 6, 9, 10, 11.5, 14, 15,
+>   15.5, 16. If the file does not match this, stop and tell me.
+>
+> Deploy
+> 1. Run typecheck, build and the grid test locally. Stop if anything fails.
+> 2. Commit and push the data change.
+> 3. Deploy web/ to production in the Vercel project above. If you are not
+>    signed in to Vercel, ask me to sign in. Do not handle my password or
+>    tokens yourself.
+> 4. Open the live URL signed out. Confirm it loads publicly, shows all 26
+>    sizes, and greys out exactly the 9 sold-out sizes above.
+>
+> Lighthouse
+> - Run it on the live production URL, not localhost, 3 times.
+> - Use the lighthouse_settings block from
+>   "Web Platform Slow 4G Mobile Check Profile.yaml" unchanged.
+> - Pass marks: performance score 90 or higher, size grid movement 0 px,
+>   every size button (sold-out too) at least 44 x 44 px.
+> - Confirm size-grid, size-button, size-button-sold-out, main-photo and
+>   price data-testids are all on the live page.
+> - Lighthouse does not measure grid movement or button size directly, so
+>   check those separately on the live URL.
+>
+> Report
+> The live URL, each run's score, LCP, CLS and TBT, pass or fail for each
+> mark, and anything you could not check. Do not change page code or budget
+> values to make a check pass; report the failure.
+
+### How the page went live (28 December 2026)
+
+1. Copied the 8 December snapshot into `data/stock.json`.
+2. Typecheck, build and grid test passed; committed and pushed.
+3. `vercel link --project nike-pegasus-phone-page` on a free Vercel account.
+4. `vercel git connect` confirmed the GitHub repo is connected.
+5. `vercel deploy --prod`.
+
+Live address: https://nike-pegasus-phone-page-beta.vercel.app/
+
+The name without `-beta` belongs to a different deployment, so do not use it.
+
+### Lighthouse on the live page
+
+Lighthouse 13.9.1, performance only, with the profile's mobile settings (simulated
+Slow 4G, 4x CPU, 375 x 812 at 3x).
+
+| Run | Score | FCP | LCP | TBT | CLS | Speed Index |
+|---|---|---|---|---|---|---|
+| 1 | 99 | 1.22 s | 1.22 s | 107 ms | 0 | 1.69 s |
+| 2 | 100 | 0.77 s | 0.77 s | 5 ms | 0 | 0.88 s |
+| 3 | 100 | 0.76 s | 0.76 s | 11 ms | 0 | 0.87 s |
+
+| Check | Needs | Result |
+|---|---|---|
+| Performance score | 90 or higher | Pass (99 to 100) |
+| Size grid movement | 0 px | Pass (CLS 0; grid test 0.00 px on the live page) |
+| Size buttons | at least 44 x 44 px | Pass (all 26 are 44 x 44) |
+| Watched `data-testid`s | all five present | Pass |
+| Sold-out sizes | the 9 in the snapshot | Pass |
+
+Limits:
+
+- Photos are placeholders, so real images will likely lower the score.
+- Checked in Chrome on a computer with a phone-sized screen, not on a real phone.
+- The profile's review date (7 December 2026) has passed.
