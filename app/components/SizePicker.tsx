@@ -57,7 +57,7 @@ export default function SizePicker({ ref, sizes, unit, onUnitChange, selected, o
         </div>
       </div>
 
-      <div className="grid" role="radiogroup" aria-labelledby="size-heading" onKeyDown={onKeyDown}>
+      <div className="grid" data-testid="size-grid" role="radiogroup" aria-labelledby="size-heading" onKeyDown={onKeyDown}>
         {sizes.map((size) => (
           <button
             key={size.sku}
@@ -65,6 +65,7 @@ export default function SizePicker({ ref, sizes, unit, onUnitChange, selected, o
             role="radio"
             className={`size ${size.stock_status}`}
             data-sku={size.sku}
+            data-testid={size.stock_status === "sold_out" ? "size-button-sold-out" : "size-button"}
             aria-checked={selected?.sku === size.sku}
             aria-label={spokenName(size)}
             disabled={size.stock_status === "sold_out"}

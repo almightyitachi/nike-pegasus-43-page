@@ -14,8 +14,8 @@ export default function Photo() {
         tabIndex={0}
         onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
       >
-        {SHOTS.map((shot) => (
-          <div className="slide" key={shot}>
+        {SHOTS.map((shot, i) => (
+          <div className="slide" key={shot} data-testid={i === 0 ? "main-photo" : undefined}>
             <strong>PHOTO PLACEHOLDER</strong>
             <span>{shot} view</span>
           </div>

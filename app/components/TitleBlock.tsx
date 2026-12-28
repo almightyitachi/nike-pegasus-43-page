@@ -9,7 +9,7 @@ export default function TitleBlock({ product, isNew }: { product: SizeRecord; is
       {isNew && <span className="badge">New</span>}
       <h1>{product.product_name}</h1>
       <p className="colorway">{product.colorway}</p>
-      <p className="price">{money.format(product.price)}</p>
+      <p className="price" data-testid="price">{money.format(product.price)}</p>
     </section>
   );
 }
