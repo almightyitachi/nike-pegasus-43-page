@@ -256,3 +256,10 @@ Limits:
 - The photos show Pegasus Premium in White/Midnight Navy/Green Spark, while the page
   says Pegasus 43 in Black/White-Volt. Replace them with Pegasus 43 photos before launch,
   and confirm you may use Nike's images on a public page.
+
+### Deployment Check test (28 December 2026)
+
+Pushed an empty commit (`de76596`) after the setting was reported on. The new
+deployment went live 36 to 48 seconds after the push, while its GitHub check took
+1m 13s. So `nike-pegasus-phone-page` did **not** wait for the check. Confirm the
+check is saved on that project (not another one for this repo), then test again.
