@@ -263,3 +263,16 @@ Pushed an empty commit (`de76596`) after the setting was reported on. The new
 deployment went live 36 to 48 seconds after the push, while its GitHub check took
 1m 13s. So `nike-pegasus-phone-page` did **not** wait for the check. Confirm the
 check is saved on that project (not another one for this repo), then test again.
+
+## 9. Details and Reviews content
+
+### Prompt
+
+> Also take the reference of Details, and reviews from the link of nike and add content.
+
+### Changes
+
+- Details: features, specifications, delivery and returns, based on the Nike Pegasus
+  Premium page and written in our own words. Labelled on the page as reference content.
+- Reviews: the reference page showed no reviews, so none were added. The tab says so.
+  No reviews were made up.

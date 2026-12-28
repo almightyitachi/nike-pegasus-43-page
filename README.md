@@ -5,7 +5,8 @@
 Mobile product page at 375px, built with Next.js (App Router) and TypeScript.
 
 Order: photo, name and price, sizes, then Details and Reviews tabs.
-Sizes and stock come from `data/stock.json`, a copy of the 8 December 2026 size and stock snapshot. Copy is placeholder text. Photos in `public/shoes` are Nike Pegasus Premium (HQ2592-110)
+Sizes and stock come from `data/stock.json`, a copy of the 8 December 2026 size and stock snapshot. The Details tab is reference content from the Nike Pegasus Premium page on nike.in,
+in our own words; Pegasus 43 details are not confirmed. There are no reviews. Photos in `public/shoes` are Nike Pegasus Premium (HQ2592-110)
 images from nike.in, used as stand-ins: they are Nike's, and show a different model and colour.
 The bag is kept in local state; there is no backend.
 

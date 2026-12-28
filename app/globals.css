@@ -56,3 +56,9 @@ h2 { font-size: 16px; }
 
 .load-error { padding: 48px 16px; text-align: center; }
 .load-error p { margin-bottom: 16px; }
+.tabs [role="tabpanel"] { font-size: 14px; line-height: 20px; }
+.tabs h3 { font-size: 15px; margin: 20px 0 8px; }
+.tabs ul { margin: 0; padding-left: 18px; }
+.tabs li + li { margin-top: 8px; }
+.tabs .note { color: #666; font-size: 13px; margin-bottom: 12px; }
+.tabs [role="tabpanel"] .note { margin-top: 12px; }
