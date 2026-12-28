@@ -60,3 +60,84 @@ Wording is as typed, including typos.
 ## 5. Publish
 
 15. "On this create a project: ZERO and in that create repo in that push the show page code and the prompt notes."
+
+## 6. Speed test
+
+### Prompt
+
+> Using Chrome DevTools MCP, record a phone performance trace of the local production build in web/.
+> Server: http://localhost:3100. If it is not running: npm --prefix web run build, then npm --prefix web run start -- -p 3100.
+>
+> Before tracing, set all emulation in ONE emulate call:
+> - viewport: "375x812x3,mobile,touch"
+> - networkConditions: "Slow 4G"
+> - cpuThrottlingRate: 4
+>
+> Then open the URL and run performance_start_trace with reload: true, autoStop: true, ignoreCache: true.
+>
+> Report:
+> - LCP, and which element it is (expected: main-photo; the page has no data-testid yet)
+> - CLS, and every layout shift that moves the size grid
+> - size grid top edge in CSS px at first paint and when fully loaded
+> - anything arriving late above the grid (photo, price, font)
+>
+> Do not change any code.
+
+### Report (28 December 2026)
+
+Measured at commit `9ee8247`, before the line-height fix below.
+
+Setup: 375 x 812 at 3x, mobile and touch, Slow 4G, 4x CPU, local production build, cold load.
+
+| Metric | Result |
+|---|---|
+| LCP | 1,319 ms |
+| LCP element | `h1` "Nike Pegasus 43" (text), not `main-photo` |
+| CLS | 0.00 |
+| Layout shifts moving the size grid | None |
+| Size grid top at first paint | 645.97 px |
+| Size grid top when fully loaded | 645.97 px (moved 0 px) |
+
+LCP breakdown:
+
+- Time to first byte: 564 ms
+- Element render delay: 754 ms, mainly waiting for one render-blocking CSS file (estimated saving up to 550 ms)
+
+Late arrivals above the grid: none.
+
+- Photo: placeholder only, no image requests; its 375 px box is there from first paint.
+- Price: in the server HTML, painted with the page.
+- Font: system font, no web font downloads.
+
+Repeat runs: three more cold loads gave LCP 1,228, 1,240 and 1,240 ms, with no layout shifts and the same grid position (measured with an in-page observer).
+
+Also seen:
+
+- The first screen shows only the top two size rows; the sticky "Add to bag" bar covers the rest.
+- JavaScript finishes at about 2.7 s. Tap delay was not measured.
+- `favicon.ico` returns 404. About 14 kB of unneeded older-browser JavaScript.
+
+Limits:
+
+- The DevTools MCP server was driven by a script, in headless Chrome.
+- That version has no `ignoreCache` option for traces; the trace showed nothing came from cache.
+- No Lighthouse score was measured.
+- There is no `main-photo` element or real image yet. Real photos will likely become the LCP element, so trace again then.
+
+### Follow-up
+
+Prompts:
+
+1. "What would you do so neither the price nor its font can move the grid? Fixing their position and adding a skeleton loader is my answer what would be yours"
+2. "Go ahead with your idea"
+
+Change: fixed line heights in the title block and kept the price on one line.
+`npm run test:grid` (app running on port 3100):
+
+| Case | Grid movement before | After |
+|---|--:|--:|
+| Serif font | -1 px | 0 px |
+| Wide monospace font | -1 px | 0 px |
+| Very long price text | 24 px | 0 px |
+
+The speed trace was not repeated after this change.
