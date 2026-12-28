@@ -6,7 +6,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:grid": "node test/grid-stability.mjs"
+    "test:grid": "node test/grid-stability.mjs",
+    "test:lighthouse": "node test/lighthouse.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",

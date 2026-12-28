@@ -1,0 +1,34 @@
+# Runs on every push. Vercel holds the production release until this job passes
+# (project Settings > Deployment Checks).
+name: Checks
+
+on: push
+
+jobs:
+  checks:
+    name: Grid test and mobile Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Start the app
+        run: |
+          npm run start -- -p 3100 &
+          curl --retry 30 --retry-delay 1 --retry-connrefused -sf -o /dev/null http://localhost:3100
+      - run: npm run test:grid
+      - run: npm run test:lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: lighthouse-reports/
+          if-no-files-found: ignore

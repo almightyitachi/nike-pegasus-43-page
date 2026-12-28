@@ -1,14 +1,16 @@
-// Checks that fonts and price text cannot move the size grid.
+// Checks that fonts and price text cannot move the size grid,
+// and that every size button meets size_button_min_px in speed-budget.json.
 // Needs the app running and Google Chrome installed (set CHROME to override the path).
 // Usage: npm run test:grid            (defaults to http://localhost:3100)
 //        URL=http://localhost:3000 npm run test:grid
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 const URL_UNDER_TEST = process.env.URL ?? "http://localhost:3100";
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const budget = JSON.parse(readFileSync(new URL("../speed-budget.json", import.meta.url), "utf8"));
 const profile = mkdtempSync(path.join(tmpdir(), "grid-test-"));
 const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"]);
 
@@ -57,6 +59,12 @@ try {
   const gridTop = () => evaluate(`document.querySelector(".grid").getBoundingClientRect().top + scrollY`);
   const start = await gridTop();
 
+  const smallest = await evaluate(`Math.min(...[...document.querySelectorAll('[data-testid^="size-button"]')]
+    .map((el) => el.getBoundingClientRect()).map((r) => Math.min(r.width, r.height)))`);
+  const bigEnough = Number.isFinite(smallest) && smallest >= budget.size_button_min_px;
+  if (!bigEnough) failed++;
+  console.log(`${bigEnough ? "PASS" : "FAIL"}  smallest size button: ${smallest}px (needs ${budget.size_button_min_px}px)`);
+
   const cases = {
     "title and price in a serif font": `for (const el of document.querySelectorAll(".title, .title *")) el.style.fontFamily = "Times New Roman"`,
     "title and price in a wide monospace font": `for (const el of document.querySelectorAll(".title, .title *")) el.style.fontFamily = "Courier New"`,
@@ -66,7 +74,7 @@ try {
   for (const [name, change] of Object.entries(cases)) {
     await evaluate(change);
     const top = await gridTop();
-    const ok = top === start;
+    const ok = Math.abs(top - start) <= budget.size_grid_shift_px_max;
     if (!ok) failed++;
     console.log(`${ok ? "PASS" : "FAIL"}  ${name}: grid moved ${(top - start).toFixed(2)}px`);
   }
