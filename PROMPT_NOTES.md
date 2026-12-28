@@ -221,3 +221,38 @@ Limits:
 - Photos are placeholders, so real images will likely lower the score.
 - Checked in Chrome on a computer with a phone-sized screen, not on a real phone.
 - The profile's review date (7 December 2026) has passed.
+
+## 8. Photos, low-stock dot and checks on every push
+
+### Prompt
+
+> Set up a GitHub Action that runs the grid test and a mobile Lighthouse check on every
+> push before it goes live.
+> https://www.nike.in/nike-pegasus-premium-men-s-road-running-shoes/p/27761895
+> Use these images for the image carousel.
+> Also, low stock should have a red dot, not green.
+> Once all are done, push the changes on the repo with notes.
+
+### Changes
+
+- Carousel: nine photos from that page, saved in `public/shoes` at 1125 x 1125.
+  The first loads early; the rest load lazily.
+- Low-stock dot: red (`#d7261e`).
+- Action: `.github/workflows/checks.yml`, job "Grid test and mobile Lighthouse".
+- Grid test now also checks the smallest size button and reads its limits from
+  `speed-budget.json`.
+- New `npm run test:lighthouse`, with the profile's mobile settings.
+
+### Results
+
+- Local: grid moved 0.00 px; smallest button 44 px; Lighthouse 100, 100, 100;
+  LCP 1.28 s, 1.28 s, 1.83 s; CLS 0.
+- GitHub: the first run (commit `f9d4aae`) passed.
+
+### Open items
+
+- "Before it goes live" is not enforced yet. Turn on the Vercel Deployment Check
+  (steps in README.md).
+- The photos show Pegasus Premium in White/Midnight Navy/Green Spark, while the page
+  says Pegasus 43 in Black/White-Volt. Replace them with Pegasus 43 photos before launch,
+  and confirm you may use Nike's images on a public page.
